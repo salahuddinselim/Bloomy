@@ -7,6 +7,7 @@ import { getAssetDef } from "@/components/bouquet/BouquetAsset";
 
 export const size = { width: CARD_W, height: CARD_H };
 export const contentType = "image/png";
+export const alt = "BloomStory digital bouquet preview";
 
 /** Site-wide social card. */
 export default async function Image() {

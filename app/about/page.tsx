@@ -8,7 +8,9 @@ const description =
   "BloomStory is a digital bouquet studio: arrange real flowers, write a note, and send it all as a single link — no account required, free forever.";
 
 export const metadata = {
-  title,
+  // Absolute: the root template would otherwise append the brand twice
+  // ("About BloomStory · BloomStory").
+  title: { absolute: title },
   description,
   alternates: { canonical: "/about" },
   openGraph: { title, description },

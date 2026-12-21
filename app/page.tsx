@@ -60,14 +60,25 @@ const shareOptions = [
 
 const JSON_LD = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "BloomStory",
-  url: siteUrl,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Any",
-  description:
-    "Create a beautiful digital bouquet, write a note in a sealed envelope, and send someone a little piece of your heart. Free, no account required.",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "BloomStory",
+      url: siteUrl,
+      publisher: { "@type": "Organization", name: "BloomStory", url: siteUrl },
+    },
+    {
+      "@type": "WebApplication",
+      name: "BloomStory",
+      url: siteUrl,
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
+      description:
+        "Create a beautiful digital bouquet, write a note in a sealed envelope, and send someone a little piece of your heart. Free, no account required.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
 };
 
 export default function LandingPage() {

@@ -14,7 +14,7 @@ const FEATURED: { text: string; category: string }[] = [
   { text: "Life feels brighter with you in it.", category: "friendship" },
 ];
 
-const title = "Bouquet Card Messages — BloomStory";
+const title = "Bouquet Card Messages";
 const description =
   "Find the words for your note before you build the bouquet. Card-ready messages for love, birthdays, thanks, missing someone, encouragement, and friendship — each drops straight into the BloomStory editor.";
 

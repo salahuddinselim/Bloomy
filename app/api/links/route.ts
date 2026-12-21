@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
-import { createShortLink } from "@/lib/links/store";
+import { createShortLink, hitRateLimit } from "@/lib/links/store";
 import { decodeBouquet } from "@/lib/bouquet/encoder";
 import { LIMITS } from "@/lib/bouquet/types";
+
+const MAX_BODY_BYTES = 8 * 1024;
+const RATE_LIMIT = 10;
+const RATE_WINDOW_SECONDS = 60;
+
+/** Vercel sets x-forwarded-for; the first hop is the client. */
+function clientIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
 
 /**
  * Creates a short code for an already-encoded bouquet token. The long-form
@@ -13,6 +22,21 @@ import { LIMITS } from "@/lib/bouquet/types";
  * side channel for storing arbitrary data.
  */
 export async function POST(request: Request) {
+  // Reject oversized bodies before parsing them: App Router route handlers
+  // have no built-in body size limit.
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  }
+
+  const hits = await hitRateLimit(`links:create:${clientIp(request)}`, RATE_WINDOW_SECONDS);
+  if (hits !== null && hits > RATE_LIMIT) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(RATE_WINDOW_SECONDS) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

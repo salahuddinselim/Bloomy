@@ -1,5 +1,5 @@
 import { createClient, type RedisClientType } from "redis";
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 
 /*
  * Short links are the one piece of Bloomly that genuinely needs a server:
@@ -61,11 +61,34 @@ const EXTENSION_SECONDS = 60 * 60 * 24 * 30; // +30 days per extension
 const MAX_TTL_SECONDS = 60 * 60 * 24 * 365; // 1 year
 
 function randomCode(): string {
+  // crypto.randomInt, not Math.random: codes are handed back to the creator and
+  // map to bouquets that can carry a private message, so they must not be
+  // predictable from earlier codes (V8's Math.random state is recoverable).
   let code = "";
   for (let i = 0; i < CODE_LENGTH; i++) {
-    code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+    code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   }
   return code;
+}
+
+/**
+ * Fixed-window rate limit on the shared Redis connection. Returns the number
+ * of hits in the current window, or null when no store is configured or
+ * reachable — callers fail open, matching the rest of this module's
+ * short-links-are-optional design.
+ */
+export async function hitRateLimit(bucket: string, windowSeconds: number): Promise<number | null> {
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const key = `rl:${bucket}`;
+    const hits = await client.incr(key);
+    if (hits === 1) await client.expire(key, windowSeconds);
+    return hits;
+  } catch (err) {
+    console.error("[links/store] hitRateLimit failed:", err);
+    return null;
+  }
 }
 
 /** Stable, non-reversible key for "has this exact bouquet token already been given a short code?" */
