@@ -11,7 +11,6 @@ import { getSignatureThemeById } from "@/data/signatureThemes";
 import { RevealStage } from "./RevealStage";
 import { PresentationParticles } from "./PresentationParticles";
 import { playEmotionMusic, stopEmotionMusic } from "./music";
-import { AdSlot } from "@/components/ads/AdSlot";
 import { cn } from "@/lib/utils";
 
 type Stage = "invitation" | "opening" | "revealed";
@@ -218,7 +217,6 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
               transition={{ delay: 1.5 }}
               className="flex w-full max-w-sm flex-col items-center gap-6 pt-6"
             >
-              <AdSlot position="reveal-bottom" />
               <div className="text-center">
                 <p className={cn("mb-3 text-sm", isDarkTheme ? "text-ivory/50" : "text-charcoal-muted")}>
                   Want to send one back?

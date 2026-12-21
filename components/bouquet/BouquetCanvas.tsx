@@ -34,6 +34,9 @@ interface BouquetCanvasProps {
    *  history stack on every pointermove. */
   onMoveStart?: () => void;
   className?: string;
+  /** Drops the stage gradient, grain and inset shadow so the bouquet sits
+   *  directly on the page background (editorial hero use). */
+  bare?: boolean;
   /** Live card content overrides used while composing (before the bouquet is
    *  finalized in the wizard's last step). Falls back to the bouquet's own
    *  persisted recipient/message/sender when omitted. */
@@ -53,6 +56,7 @@ export function BouquetCanvas({
   onMove,
   onMoveStart,
   className,
+  bare = false,
   cardRecipient,
   cardMessage,
   cardSender,
@@ -159,10 +163,11 @@ export function BouquetCanvas({
         // bouquet with enough elements can end up painting on top of page
         // chrome like modals — that's how a flower ended up rendered over
         // the share page's QR-code dialog.
-        "relative isolate aspect-[4/5] w-full overflow-hidden rounded-2xl bg-grain shadow-[inset_0_0_60px_rgba(0,0,0,0.06)]",
+        "relative isolate aspect-[4/5] w-full overflow-hidden rounded-2xl",
+        !bare && "bg-grain shadow-[inset_0_0_60px_rgba(0,0,0,0.06)]",
         className
       )}
-      style={{ background: `linear-gradient(160deg, ${bg.from}, ${bg.to})` }}
+      style={bare ? undefined : { background: `linear-gradient(160deg, ${bg.from}, ${bg.to})` }}
       onClick={() => {
         if (dragState.current.suppressClick) {
           dragState.current.suppressClick = false;
@@ -299,7 +304,7 @@ export function BouquetCanvas({
               >
                 <motion.div
                   className="h-full w-full"
-                  initial={{ opacity: 0, scale: 0.6 }}
+                  initial={false}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ type: "spring", stiffness: 260, damping: 20 }}
                 >

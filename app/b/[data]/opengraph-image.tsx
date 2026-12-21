@@ -9,6 +9,10 @@ import { getAssetDef } from "@/components/bouquet/BouquetAsset";
 export const size = { width: CARD_W, height: CARD_H };
 export const contentType = "image/png";
 export const alt = "A digital bouquet from BloomStory";
+// The card is deterministic for a given token and expensive to draw (sharp +
+// satori per element), so let it be cached at the edge/ISR instead of being
+// regenerated on every crawler hit.
+export const revalidate = 86400;
 
 function decodeToken(data: string) {
   try {

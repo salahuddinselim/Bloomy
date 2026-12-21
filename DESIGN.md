@@ -1,5 +1,5 @@
 ---
-name: Bloomly
+name: BloomStory
 description: A digital flower studio for sending realistic, database-free bouquets through a link
 colors:
   oxblood: "#6b1f2a"
@@ -67,13 +67,13 @@ components:
     padding: "8px 12px"
 ---
 
-# Design System: Bloomly
+# Design System: BloomStory
 
 ## Overview
 
 **Creative North Star: "The Pressed Flower Keepsake"**
 
-Bloomly should feel like something kept between the pages of a book, not like a SaaS dashboard with flower emoji glued on. The chrome around the bouquet is deliberately quiet: warm paper tones, a single deep accent color used with real restraint, hairline borders instead of drop-shadowed cards. The illustrated bouquet itself carries all the color and detail; everything else — buttons, panels, type — steps back so the gift stays the visual hero of every screen it appears on.
+BloomStory should feel like something kept between the pages of a book, not like a SaaS dashboard with flower emoji glued on. The chrome around the bouquet is deliberately quiet: warm paper tones, a single deep accent color used with real restraint, hairline borders instead of drop-shadowed cards. The illustrated bouquet itself carries all the color and detail; everything else — buttons, panels, type — steps back so the gift stays the visual hero of every screen it appears on.
 
 This is an emotional-gift product, not a florist inventory tool. Density and cleverness lose to warmth and unhurriedness at every decision point. The one confirmed rejection: no cartoon or emoji flowers, no generic dashboard patterns (heavy card grids, loud gradients, bright multi-color UI chrome).
 

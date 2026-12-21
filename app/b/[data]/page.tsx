@@ -3,6 +3,7 @@ import { decodeBouquet } from "@/lib/bouquet/encoder";
 import { RevealExperience } from "@/components/reveal/RevealExperience";
 import { InvalidBouquet } from "@/components/reveal/InvalidBouquet";
 import { clipText } from "@/lib/utils";
+import { looksTruncated } from "@/lib/share/url";
 
 /** Route params can arrive with '+' re-encoded as '%2B'; normalize once. */
 function decodeToken(data: string) {
@@ -43,10 +44,11 @@ export async function generateMetadata({ params }: { params: Promise<{ data: str
 
 export default async function BouquetPage({ params }: { params: Promise<{ data: string }> }) {
   const { data } = await params;
-  const result = decodeBouquet(decodeToken(data));
+  const token = decodeToken(data);
+  const result = decodeBouquet(token);
 
   if (!result.ok || !result.bouquet) {
-    return <InvalidBouquet />;
+    return <InvalidBouquet truncated={looksTruncated(token)} />;
   }
 
   return <RevealExperience bouquet={result.bouquet} />;

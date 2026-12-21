@@ -150,7 +150,7 @@ export default function SharePage({ params }: { params: Promise<{ data: string }
         </Link>
         <CopyLinkButton url={url} />
         <WebShareButton url={url} title="A bouquet for you" />
-        <QrCodeButton url={url} />
+        <QrCodeButton url={url} shortUrl={shortCode && origin ? `${origin}/x/${shortCode}` : undefined} />
         {shortCode && expiresAt && (
           <ExtendLinkButton code={shortCode} expiresAt={expiresAt} onExtended={setExpiresAt} />
         )}
@@ -166,7 +166,7 @@ export default function SharePage({ params }: { params: Promise<{ data: string }
         <p className="text-sm text-charcoal-muted">
           {shortCode
             ? "Your bouquet lives in the link itself — the short link just points to it."
-            : "Your bouquet lives inside this link — nothing is stored on a server."}
+            : "Your bouquet lives inside this link."}
         </p>
         {shortCode && expiresAt && (
           <p className="text-xs text-charcoal-muted">

@@ -64,6 +64,10 @@ body {
   color: var(--color-charcoal);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .bg-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   background-repeat: repeat;
@@ -134,58 +138,6 @@ body {
   animation: sway 4s ease-in-out infinite;
 }
 
-/* ---- Solar-system orbit machinery ---- */
-
-@keyframes orbit-revolve {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* The whole orbital field lives on a single tilted plane (rotateX), which is
-   what makes the circular paths read as elliptical orbits in 3D. */
-.solar-plane {
-  transform: rotateX(58deg);
-  transform-style: preserve-3d;
-}
-
-/* Rotating shell: spins the flower point around the plane's center. */
-.solar-orbit {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  animation: orbit-revolve var(--orbit-dur, 16s) linear infinite;
-}
-
-/* The flower point: zero-size, parked at the orbital radius from the center. */
-.solar-position {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  transform: translate(-50%, -50%) translateX(var(--orbit-radius, 120px));
-}
-
-/* Counter-rotation: spins the flower against the shell so it stays upright. */
-.solar-revolve {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  animation: orbit-revolve var(--orbit-dur, 16s) linear infinite reverse;
-}
-
-/* Un-tilts the flower so it faces the viewer instead of lying flat in the
-   orbit plane (the classic billboard trick). */
-.solar-billboard {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%) rotateX(-58deg);
-  will-change: transform;
-}
-
 .glass-card {
   background: rgba(255, 253, 249, 0.7);
   backdrop-filter: blur(12px);
@@ -223,4 +175,109 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ---- Hero bouquet arrival ---- */
+
+/* The bouquet drifts in from the left (behind the headline) and settles in
+   its card on the right. On narrow screens it just fades up in place. */
+@keyframes bouquet-arrive {
+  from {
+    transform: translateX(var(--arrive-x, -40vw)) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Detached flora drift down and fade while the bouquet travels. */
+@keyframes petal-shed {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--shed-x, 0), var(--shed-y, 160px)) rotate(var(--shed-r, 90deg)) scale(1);
+    opacity: 0;
+  }
+}
+
+.hero-bouquet-arrive {
+  animation: bouquet-arrive 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The bouquet art runs to the bottom of its stage; fade only that edge so the
+   wrap dissolves into the page instead of ending on a hard line. */
+.hero-bouquet-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+}
+
+/* Future photoreal swap: alpha-fade all four edges so the art blends into
+   any backdrop (ivory hero and dark previews) with no rectangular seam. */
+.hero-bouquet-photo-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 5%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 5%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-shed-petal {
+  animation: petal-shed 1.7s ease-out both;
+  animation-delay: var(--shed-delay, 0.2s);
+  /* Pale petals (daisy, lily) need a soft shadow to separate from ivory. */
+  filter: drop-shadow(0 2px 3px rgba(42, 37, 33, 0.32));
+}
+
+@media (max-width: 1023px) {
+  .hero-bouquet-arrive {
+    --arrive-x: 0vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bouquet-arrive,
+  .hero-shed-petal {
+    animation: none;
+  }
+
+  /* Without the keyframe the petals would sit statically on the bouquet. */
+  .hero-shed-petal {
+    display: none;
+  }
+}
+
+/* ---- Flower grid entrance ---- */
+
+/* backwards (not both): the element returns to its natural style once the
+   animation ends, so the hover lift on the card still works afterwards. */
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flower-card {
+  animation: card-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower-card {
+    animation: none;
+  }
 }

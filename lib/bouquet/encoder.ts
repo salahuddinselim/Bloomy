@@ -51,20 +51,28 @@ export interface DecodeResult {
   error?: string;
 }
 
+/**
+ * Repairs a token mangled in transit. Route params can arrive with '+' encoded
+ * as '%2B', and some chat clients turn a literal '+' into a space; a space is
+ * never part of lz-string's alphabet, so restoring it to '+' cannot corrupt a
+ * valid token.
+ */
+export function normalizeToken(token: string): string {
+  let normalized = token;
+  try {
+    normalized = decodeURIComponent(token);
+  } catch {
+    // token wasn't percent-encoded — use it as-is
+  }
+  return normalized.replace(/ /g, "+");
+}
+
 /** Decodes and validates a bouquet token. Never trusts the payload blindly. */
 export function decodeBouquet(token: string): DecodeResult {
   if (!token || token.length > LIMITS.MAX_URL_LENGTH) {
     return { ok: false, error: "malformed" };
   }
-  // Route params can arrive with '+' re-encoded as '%2B' depending on how the
-  // link was constructed/navigated. lz-string's own alphabet never contains a
-  // raw '%', so decoding first is always safe and undoes that corruption.
-  let safeToken = token;
-  try {
-    safeToken = decodeURIComponent(token);
-  } catch {
-    // token wasn't percent-encoded — use it as-is
-  }
+  const safeToken = normalizeToken(token);
 
   let json: string | null;
   try {
@@ -88,7 +96,4 @@ export function decodeBouquet(token: string): DecodeResult {
   return { ok: true, bouquet: result.bouquet };
 }
 
-export function buildShareUrl(token: string, origin?: string) {
-  const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "");
-  return `${base}/b/${token}`;
-}
+export { buildShareUrl } from "@/lib/share/url";

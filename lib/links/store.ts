@@ -2,7 +2,7 @@ import { createClient, type RedisClientType } from "redis";
 import { createHash, randomInt } from "node:crypto";
 
 /*
- * Short links are the one piece of Bloomly that genuinely needs a server:
+ * Short links are the one piece of BloomStory that genuinely needs a server:
  * a short code has to point somewhere, and "somewhere" has to be something
  * that remembers it. Everything else about a bouquet still lives entirely
  * in the long-form `/b/[data]` link (the encoded bouquet itself) — that

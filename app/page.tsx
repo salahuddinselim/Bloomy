@@ -8,7 +8,7 @@ import { createEmptyBouquet } from "@/lib/bouquet/types";
 import { FLOWERS } from "@/data/flowers";
 import { Footer } from "@/components/landing/Footer";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { FlowerCarousel } from "@/components/landing/FlowerCarousel";
+import { FlowerMeaningGrid } from "@/components/landing/FlowerMeaningGrid";
 import { SolarSystem } from "@/components/landing/SolarSystem";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { siteUrl } from "@/lib/siteUrl";
@@ -83,11 +83,13 @@ const JSON_LD = {
 
 export default function LandingPage() {
   return (
-    <main className="flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
-      />
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-burgundy focus:px-5 focus:py-2 focus:text-sm focus:font-medium focus:text-ivory"
+      >
+        Skip to content
+      </a>
 
       {/* Header */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
@@ -108,23 +110,26 @@ export default function LandingPage() {
         </Link>
       </header>
 
+      <main id="main-content" className="flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
+
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-charcoal/8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-dusty-rose/15 blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-sage/10 blur-3xl" />
-        <div className="pointer-events-none absolute right-1/3 top-1/4 h-48 w-48 rounded-full bg-lavender/10 blur-3xl" />
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <p className="font-script text-lg italic text-dusty-rose">a digital bouquet studio</p>
-            <h1 className="mt-3 font-display text-4xl leading-[1.08] text-charcoal sm:text-5xl md:text-6xl">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="relative z-10">
+            <p className="font-script text-lg italic text-dusty-rose-deep">a digital bouquet studio</p>
+            <h1 className="mt-3 max-w-xl text-balance font-display text-4xl leading-[1.05] tracking-[-0.01em] text-charcoal sm:text-5xl md:text-6xl">
               Don&apos;t just send flowers.
               <span className="italic text-burgundy"> Tell your story.</span>
             </h1>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-charcoal-soft sm:text-lg">
+            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-charcoal-soft sm:text-lg">
               Some feelings are better expressed with flowers. Create the bouquet that says them, write a
               note in a sealed envelope, and send someone a little piece of your heart.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/create"
                 className="flex items-center gap-2 rounded-full bg-burgundy px-7 py-3.5 text-sm font-medium text-ivory shadow-sm transition hover:bg-burgundy-dark"
@@ -135,7 +140,7 @@ export default function LandingPage() {
                 See How It Works
               </a>
             </div>
-            <p className="mt-9 text-xs uppercase tracking-[0.18em] text-charcoal-muted">
+            <p className="mt-8 text-xs uppercase tracking-[0.16em] text-charcoal-muted">
               Free · No account · Lives in the link
             </p>
           </div>
@@ -145,10 +150,12 @@ export default function LandingPage() {
       </section>
 
       {/* Flower strip */}
-      <section className="overflow-hidden border-b border-charcoal/8 bg-ivory-deep/50 py-5">
-        <p className="whitespace-nowrap text-center font-script text-xl italic text-charcoal-muted">
+      <section className="border-b border-charcoal/8 bg-ivory-deep/50">
+        <div className="no-scrollbar overflow-x-auto px-6 py-5">
+          <p className="whitespace-nowrap text-left font-script text-xl italic text-charcoal-muted sm:text-center">
           roses &nbsp;·&nbsp; tulips &nbsp;·&nbsp; peonies &nbsp;·&nbsp; lilies &nbsp;·&nbsp; sunflowers &nbsp;·&nbsp; dahlias &nbsp;·&nbsp; orchids &nbsp;·&nbsp; daisies &nbsp;·&nbsp; carnations &nbsp;·&nbsp; ranunculus &nbsp;·&nbsp; anemones &nbsp;·&nbsp; zinnias
-        </p>
+          </p>
+        </div>
       </section>
 
       {/* How it works - Journey (animated progress) */}
@@ -158,20 +165,20 @@ export default function LandingPage() {
       <section id="library" className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-script text-base italic text-dusty-rose">the language of flowers</p>
+            <p className="font-script text-base italic text-dusty-rose-deep">the language of flowers</p>
             <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">Every stem says something</h2>
           </div>
           <Link href="/create" className="text-sm font-medium text-burgundy underline-offset-4 hover:underline">
             Build with these flowers <ArrowRight className="inline" size={14} />
           </Link>
         </div>
-        <FlowerCarousel flowers={libraryFlowers} />
+        <FlowerMeaningGrid flowers={libraryFlowers} />
       </section>
 
       {/* Emotions */}
       <section className="border-y border-charcoal/8 bg-ivory-deep/40">
         <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-          <p className="font-script text-base italic text-dusty-rose">start with your heart</p>
+          <p className="font-script text-base italic text-dusty-rose-deep">start with your heart</p>
           <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">Every bouquet begins with a feeling</h2>
           <div className="mt-8 flex flex-wrap gap-2.5">
             {EMOTIONS.map((e) => (
@@ -189,7 +196,7 @@ export default function LandingPage() {
 
       {/* Share features */}
       <section id="share" className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <p className="font-script text-base italic text-dusty-rose">more than a link</p>
+        <p className="font-script text-base italic text-dusty-rose-deep">more than a link</p>
         <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">A gift, not a message</h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-charcoal-soft">
           Each bouquet lives inside one link — no app required. The recipient opens it to a cinematic
@@ -215,18 +222,18 @@ export default function LandingPage() {
       {/* Presets */}
       <section className="border-y border-charcoal/8 bg-ivory-deep/40">
         <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-          <p className="font-script text-base italic text-dusty-rose">already imagined</p>
+          <p className="font-script text-base italic text-dusty-rose-deep">already imagined</p>
           <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">Start from a preset</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {PRESETS.slice(0, 3).map((p) => (
               <Link
                 key={p.id}
                 href={`/create?preset=${p.id}`}
-                className="group rounded-2xl border border-charcoal/10 bg-paper p-6 transition hover:-translate-y-1 hover:shadow-lg"
+                className="group rounded-2xl border border-charcoal/10 bg-paper p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
               >
                 <h3 className="font-display text-lg text-charcoal">{p.name}</h3>
                 <p className="mt-2 text-sm text-charcoal-soft">{p.description}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-burgundy opacity-0 transition group-hover:opacity-100">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-burgundy transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
                   Use this preset <ArrowRight size={12} />
                 </span>
               </Link>
@@ -253,7 +260,7 @@ export default function LandingPage() {
 
       {/* Why free */}
       <section className="mx-auto w-full max-w-3xl px-6 py-16 text-center md:py-24">
-        <p className="font-script text-lg italic text-dusty-rose">why it&apos;s free</p>
+        <p className="font-script text-lg italic text-dusty-rose-deep">why it&apos;s free</p>
         <h2 className="mt-2 font-display text-3xl text-charcoal sm:text-4xl">No accounts. Nothing standing in the way.</h2>
         <p className="mt-5 text-base leading-relaxed text-charcoal-soft">
           BloomStory has no accounts — your bouquet is encoded entirely into the link you share,
@@ -281,7 +288,8 @@ export default function LandingPage() {
         </Link>
       </section>
 
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

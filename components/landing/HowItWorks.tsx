@@ -44,7 +44,7 @@ export function HowItWorks() {
   const inView = useInView(sectionRef, { once: true, margin: "-18% 0px" });
   const progress = useMotionValue(0);
   const pctText = useTransform(progress, (v) => `${Math.round(v * 100)}%`);
-  const dotX = useTransform(progress, (v) => `${v * 100}%`);
+  const dotX = useTransform(progress, (v) => `${12.5 + v * 75}%`);
   const [active, setActive] = useState(-1);
   const [completed, setCompleted] = useState(0);
 
@@ -87,9 +87,9 @@ export function HowItWorks() {
     <MotionConfig reducedMotion="user">
       <section ref={sectionRef} id="how-it-works" className="border-y border-charcoal/8 bg-ivory-deep/40">
         <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-          <p className="font-script text-base italic text-dusty-rose">your emotional journey</p>
+          <p className="font-script text-base italic text-dusty-rose-deep">your emotional journey</p>
           <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">How BloomStory works</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-soft/80">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-soft">
             Four steps from feeling to finished link. Each step marks itself complete, and the progress
             bar keeps moving.
           </p>
@@ -105,9 +105,11 @@ export function HowItWorks() {
             </div>
 
             <div className="relative">
-              <div className="absolute inset-x-0 top-4 h-px bg-charcoal/10" />
+              {/* The rail runs node-center to node-center: 4 columns put the
+                  first center at 12.5% and the last at 87.5%. */}
+              <div className="absolute left-[12.5%] right-[12.5%] top-4 h-px bg-charcoal/10" />
               <motion.div
-                className="absolute inset-x-0 top-4 h-px origin-left bg-gradient-to-r from-burgundy/50 to-burgundy"
+                className="absolute left-[12.5%] right-[12.5%] top-4 h-px origin-left bg-gradient-to-r from-burgundy/50 to-burgundy"
                 style={{ scaleX: progress }}
               />
               <motion.span
@@ -145,7 +147,7 @@ export function HowItWorks() {
 
                     <div
                       className={cn(
-                        "mt-6 rounded-2xl p-5 transition duration-500",
+                        "mt-6 flex-1 rounded-2xl p-5 transition duration-500",
                         active === i ? "bg-paper shadow-md" : "",
                         completed > i ? "bg-paper/90 shadow-sm" : "",
                         active === -1 && completed <= i ? "opacity-70" : ""

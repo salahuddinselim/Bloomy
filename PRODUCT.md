@@ -15,7 +15,7 @@ Two roles on the same product:
 
 ## Product Purpose
 
-Bloomly lets someone design a realistic digital flower bouquet, write a personal message, and send it as a link. The recipient experiences an emotional, animated reveal and can create their own bouquet to send onward. Success is a sender who feels the result is genuinely beautiful enough to send, and a recipient whose reveal feels like a real gift moment, not a web form.
+BloomStory lets someone design a realistic digital flower bouquet, write a personal message, and send it as a link. The recipient experiences an emotional, animated reveal and can create their own bouquet to send onward. Success is a sender who feels the result is genuinely beautiful enough to send, and a recipient whose reveal feels like a real gift moment, not a web form.
 
 ## Positioning
 
@@ -35,11 +35,11 @@ No account, no login, no database, no backend storage — the entire bouquet (fl
 - Flower/foliage/wrapper/ribbon/decoration visuals are original hand-built layered SVG illustrations (gradients, seeded organic variation) rather than photography — no photo asset pipeline exists.
 - URL-supplied data is untrusted: decoding validates and clamps every field (asset ids, numeric ranges, text length) rather than trusting it, and fails gracefully to an "invalid link" state rather than crashing.
 - Optional localStorage may support in-progress creator drafts, but a shared bouquet link must work standalone — no cookies, no storage dependency for the recipient.
-- Ad slots (AdSense, via `components/ads/AdSlot`) are live at creator-bottom (`/create` step 6, after the "Create My Bouquet" button), share-bottom (`/s/[data]`), landing-mid (homepage, between "A gift, not a message" and "Start from a preset"), reveal-bottom (recipient reveal), and extend-link-modal (the short-link extend dialog) — placed after the page's primary moment/CTA, never interrupting a task in progress. In development, `AdSlot` renders a dashed placeholder instead of calling AdSense.
+- Ad slots (AdSense, via `components/ads/AdSlot`) are live at creator-bottom (`/create` step 6, after the "Create My Bouquet" button), share-bottom (`/s/[data]`), landing-mid (homepage, between "A gift, not a message" and "Start from a preset"), and extend-link-modal (the short-link extend dialog) — placed after the page's primary moment/CTA, never interrupting a task in progress. The recipient reveal (`/b/[data]`) deliberately carries no ads: a private message should never render next to third-party ad scripts. In development, `AdSlot` renders a dashed placeholder instead of calling AdSense.
 
 ## Brand Commitments
 
-"Bloomly" is a placeholder working name, not a locked identity — treat naming, wordmark, and logo as open for deeper brand work rather than binding constraints. What *is* established and should be preserved unless explicitly revisited: elegant/botanical/premium tone (not a generic SaaS dashboard, not cartoon/emoji flowers), a serif display face paired with a clean sans body, and a restrained palette (warm ivory ground, deep burgundy primary, sage/dusty-rose secondary accents) used sparingly rather than an all-pink product.
+"BloomStory" is the current working name, not a locked identity — treat naming, wordmark, and logo as open for deeper brand work rather than binding constraints. What *is* established and should be preserved unless explicitly revisited: elegant/botanical/premium tone (not a generic SaaS dashboard, not cartoon/emoji flowers), a serif display face paired with a clean sans body, and a restrained palette (warm ivory ground, deep burgundy primary, sage/dusty-rose secondary accents) used sparingly rather than an all-pink product.
 
 ## Evidence on Hand
 

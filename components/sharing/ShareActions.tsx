@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Download, Film, QrCode, Share2, Clock, Sparkles } from "lucide-react";
 import QRCode from "qrcode";
+import { canEncodeQr, qrErrorCorrectionFor } from "@/lib/share/url";
 import { toPng, toCanvas } from "html-to-image";
 import { GIFEncoder, quantize, applyPalette } from "gifenc";
 
@@ -116,22 +117,30 @@ export function SocialShareRow({ url, message }: { url: string; message: string 
   );
 }
 
-export function QrCodeButton({ url }: { url: string }) {
+export function QrCodeButton({ url, shortUrl }: { url: string; shortUrl?: string }) {
   const [open, setOpen] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
 
   useScrollLock(open);
 
+  // The full bouquet link can exceed a QR symbol's capacity (the payload is
+  // capped at 6000 chars; QR v40-L holds ~2953 bytes). Prefer the full link,
+  // fall back to the short link when one exists, and offer no QR at all rather
+  // than a symbol no camera can resolve.
+  const target = canEncodeQr(url) ? url : shortUrl && canEncodeQr(shortUrl) ? shortUrl : null;
+  const usingShort = target !== null && target !== url;
+
+  if (!target) return null;
+
   async function openModal() {
-    const dataUrl = await QRCode.toDataURL(url, {
+    if (!target) return;
+    const dataUrl = await QRCode.toDataURL(target, {
       margin: 1,
       width: 480,
       color: { dark: "#2a2521", light: "#faf6ef" },
-      // Bouquet links can run long (the whole bouquet is encoded in the
-      // URL), which already pushes the QR to a dense, hard-to-scan grid.
-      // High error correction gives real phone cameras more room to resolve
-      // it despite that density, print smudges, or an off-angle scan.
-      errorCorrectionLevel: "H",
+      // Pick the strongest correction the payload still fits in: a long
+      // bouquet crowds the symbol, and level H would simply refuse to encode.
+      errorCorrectionLevel: qrErrorCorrectionFor(target) ?? "L",
     });
     setSrc(dataUrl);
     setOpen(true);
@@ -170,7 +179,14 @@ export function QrCodeButton({ url }: { url: string }) {
                 // eslint-disable-next-line @next/next/no-img-element -- data: URI generated client-side, not an optimizable network image
                 <img src={src} alt="QR code linking to this bouquet" className="mx-auto rounded-lg" />
               )}
-              <p className="mt-4 text-sm text-charcoal-soft">Scan to open this bouquet</p>
+              <p className="mt-4 text-sm text-charcoal-soft">
+                {usingShort ? "Scan the short link to open this bouquet" : "Scan to open this bouquet"}
+              </p>
+              {usingShort && (
+                <p className="mt-1 text-xs text-charcoal-muted">
+                  The full bouquet link is too long to fit in a QR code.
+                </p>
+              )}
               <div className="mt-4 flex justify-center gap-2">
                 {src && (
                   <a

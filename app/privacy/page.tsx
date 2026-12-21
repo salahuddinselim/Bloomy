@@ -46,8 +46,19 @@ export default function PrivacyPage() {
             on your behalf.
           </p>
           <p>
-            BloomStory does not use cookies for core functionality and does not install analytics or
-            tracking by default. If that ever changes, this page will be updated.
+            Because the bouquet travels inside the URL, that URL can appear wherever any URL does:
+            in our hosting provider&apos;s (Vercel&apos;s) request logs, and in the preview a messaging
+            app fetches when it renders a link. We do not build profiles from those logs, and no
+            bouquet record is stored server-side. Treat the link itself as the gift: anyone who
+            has it can open it.
+          </p>
+          <p>
+            BloomStory does not use cookies for core functionality. Pages that show advertising
+            (the marketing and creator pages, including the sender&apos;s share page) load Google
+            AdSense, which may set advertising cookies or identifiers under Google&apos;s own
+            policies. The recipient&apos;s reveal page deliberately carries no ads, so a message sent
+            to you is never displayed alongside third-party ad scripts. If our practices change,
+            this page will be updated.
           </p>
           <p>
             The creator interface may use your browser&apos;s local storage solely to remember an

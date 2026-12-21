@@ -1,11 +1,12 @@
-# Bloomly
+# BloomStory
 
 **Create a beautiful digital bouquet, write a personal message, and send it to
-someone special.** Free, no account, no database — the link **is** the bouquet.
+someone special.** Free, no account, no uploads — the link **is** the bouquet.
 
-- **No sign-up, no server storage** — every flower, wrapper, ribbon and word is
+- **No sign-up, no stored bouquet** — every flower, wrapper, ribbon and word is
   compressed into the URL itself, so a bouquet lives exactly as long as it
-  circulates.
+  circulates. An optional short link keeps a temporary pointer in Redis
+  (7 days, extendable to a 1-year cap); the long link never expires.
 - **Realistic flowers** — a dozen painterly, photo-real bloom illustrations
   (with their language-of-flowers meanings) plus greenery, arranged in a
   wrapped paper cone.
@@ -122,14 +123,14 @@ carries every detail, "send one back" is free.
 | **Rose** | deep love & passion |
 
 Greenery bases: **Eucalyptus**, **Fern**, **Baby's Breath**. Older catalog ids
-(from the earlier procedural version of Bloomly) still resolve, so share links
+(from the earlier procedural version of BloomStory) still resolve, so share links
 created before the art upgrade keep rendering.
 
 <br />
 
 ## Design language — "The Pressed Flower Keepsake"
 
-Bloomly feels like a keepsake pressed between the pages of a book, not a SaaS
+BloomStory feels like a keepsake pressed between the pages of a book, not a SaaS
 dashboard with flower emoji.
 
 > Warm paper tones, a single deep accent color spent sparingly, hairline borders

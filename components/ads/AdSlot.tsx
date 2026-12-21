@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { AdSenseLoader } from "./AdSenseLoader";
 
 const SIZES: Record<string, string> = {
   banner: "h-24 w-full max-w-3xl",
@@ -46,14 +47,17 @@ export function AdSlot({
 
   if (process.env.NODE_ENV !== "development") {
     return (
-      <ins
-        className={cn("adsbygoogle", SIZES[size], className)}
-        style={{ display: "block" }}
-        data-ad-client={AD_CLIENT}
-        data-ad-slot={AD_SLOT}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
+      <>
+        <AdSenseLoader />
+        <ins
+          className={cn("adsbygoogle", SIZES[size], className)}
+          style={{ display: "block" }}
+          data-ad-client={AD_CLIENT}
+          data-ad-slot={AD_SLOT}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </>
     );
   }
   return (
