@@ -17,7 +17,7 @@ export function loadOgFonts(): Promise<OgFont[]> {
   if (!fontPromise) {
     fontPromise = (async () => {
       try {
-        const cssRes = await fetch(FONT_CDN, { headers: { "User-Agent": CDN_UA }, cache: "no-store" });
+        const cssRes = await fetch(FONT_CDN, { headers: { "User-Agent": CDN_UA }, next: { revalidate: 86400 } });
         if (!cssRes.ok) return [];
         const css = await cssRes.text();
         const fonts: OgFont[] = [];
@@ -27,7 +27,7 @@ export function loadOgFonts(): Promise<OgFont[]> {
           const weight = Number.parseInt(/font-weight:\s*(\d+)/.exec(block)?.[1] ?? "400", 10) as OgFont["weight"];
           const url = /url\((https:\/\/fonts\.gstatic\.com[^)]+\.(?:ttf|otf))\)/.exec(block)?.[1];
           if (!family || !url) continue;
-          const res = await fetch(url, { cache: "no-store" });
+          const res = await fetch(url, { next: { revalidate: 86400 } });
           if (!res.ok) continue;
           fonts.push({
             name: family === "Playfair Display" ? "PlayfairDisplay" : "CormorantGaramond",

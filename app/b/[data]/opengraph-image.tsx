@@ -13,6 +13,11 @@ export const alt = "A digital bouquet from BloomStory";
 // satori per element), so let it be cached at the edge/ISR instead of being
 // regenerated on every crawler hit.
 export const revalidate = 86400;
+// Tokens are arbitrary, so no card is built ahead of time; each path is
+// generated on its first request and then served from the ISR cache.
+export function generateStaticParams() {
+  return [];
+}
 
 function decodeToken(data: string) {
   try {
