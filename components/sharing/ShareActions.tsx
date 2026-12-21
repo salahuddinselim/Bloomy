@@ -315,8 +315,8 @@ export function ExtendLinkButton({
                 <>
                   <p className="font-display text-lg text-charcoal">Extend your short link</p>
                   <p className="mt-1 text-sm text-charcoal-soft">
-                    Watching a short ad adds 30 days to how long the short link stays valid. Your full bouquet link
-                    never expires either way.
+                    Keeping this window open for 20 seconds adds 30 days to how long the short link stays valid.
+                    Your full bouquet link never expires either way.
                   </p>
                   {status === "error" && (
                     <p className="mt-3 text-xs text-burgundy" role="alert">

@@ -264,3 +264,12 @@ npm run build
 Any Node host works — the app is fully static-capable. Set
 `NEXT_PUBLIC_SITE_URL` to your production origin so open graph URLs resolve
 correctly; Vercel sets this automatically via `VERCEL_URL`.
+
+## Advertising consent
+
+AdSense loads only after a visitor accepts the consent banner
+(`bloomstory:ad-consent`). The recipient reveal (`/b/…`) never shows ads in any
+consent state. The current gate is first-party and **not a Google-certified
+CMP**, which AdSense may require for EEA/UK traffic. Manual release checks
+(phone QR scan, OG debuggers, optional hero photo swap) live in
+[`docs/RELEASE-SIGNOFF.md`](docs/RELEASE-SIGNOFF.md).

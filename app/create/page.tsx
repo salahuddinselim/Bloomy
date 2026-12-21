@@ -4,9 +4,9 @@ import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { ArrowLeft, ArrowRight, Sparkles, Loader2, Undo2, Redo2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles, Loader2, Undo2, Redo2, X, RotateCcw } from "lucide-react";
 import { wizardReducer } from "@/data/wizardReducer";
-import { INITIAL_WIZARD_STATE } from "@/data/wizard";
+import { INITIAL_WIZARD_STATE, type WizardState } from "@/data/wizard";
 import { bouquetReducer } from "@/lib/bouquet/reducer";
 import { createEmptyBouquet, LIMITS, type Bouquet } from "@/lib/bouquet/types";
 import { elementsFromIds, elementsFromPreset, expandThemeFlowers, expandThemeFoliage, DEFAULT_BOUQUET_FLOWER_IDS } from "@/lib/bouquet/build";
@@ -26,6 +26,44 @@ import { PresentationSelector } from "@/components/wizard/PresentationSelector";
 import { FloatingPetals } from "@/components/wizard/FloatingPetals";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { cn } from "@/lib/utils";
+
+const DRAFT_KEY = "bloomstory:create-draft:v1";
+
+function isWizardDraft(value: unknown): value is WizardState {
+  if (!value || typeof value !== "object") return false;
+  const w = value as Partial<WizardState>;
+  return (
+    typeof w.step === "number" &&
+    w.step >= 1 &&
+    w.step <= 6 &&
+    typeof w.message === "string" &&
+    typeof w.messageTitle === "string" &&
+    typeof w.recipientName === "string" &&
+    typeof w.senderName === "string"
+  );
+}
+
+function isBouquetDraft(value: unknown): value is Bouquet {
+  if (!value || typeof value !== "object") return false;
+  const b = value as Partial<Bouquet>;
+  return (
+    b.version === 1 &&
+    Array.isArray(b.elements) &&
+    b.elements.length <= LIMITS.MAX_FLOWERS + LIMITS.MAX_FOLIAGE + LIMITS.MAX_DECORATIONS &&
+    typeof b.wrapper === "string" &&
+    typeof b.ribbon === "string" &&
+    typeof b.background === "string" &&
+    b.elements.every(
+      (el) =>
+        Boolean(el) &&
+        typeof el.type === "string" &&
+        Number.isFinite(el.x) &&
+        Number.isFinite(el.y) &&
+        Number.isFinite(el.scale) &&
+        Number.isFinite(el.rotation)
+    )
+  );
+}
 
 function getRevealForPresentation(presentationId: string | null): Bouquet["revealStyle"] {
   const map: Record<string, Bouquet["revealStyle"]> = {
@@ -85,6 +123,11 @@ function CreatePageInner() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Draft autosave: `draftReadyRef` blocks saving until the restore attempt
+  // has run, and `baselineRef` avoids writing a draft for an untouched page.
+  const draftReadyRef = useRef(false);
+  const baselineRef = useRef<string | null>(null);
+  const [draftStored, setDraftStored] = useState(false);
 
   const historyRef = useRef<Bouquet[]>([]);
   const redoRef = useRef<Bouquet[]>([]);
@@ -114,6 +157,68 @@ function CreatePageInner() {
     };
   }, []);
 
+  // Restore a saved draft once, after mount (localStorage is not available
+  // during SSR). Corrupted or foreign data is discarded, never trusted.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { wizard?: unknown; bouquet?: unknown };
+        if (isWizardDraft(parsed.wizard) && isBouquetDraft(parsed.bouquet)) {
+          wizardDispatch({ type: "LOAD_STATE", state: parsed.wizard });
+          bouquetDispatch({ type: "LOAD_BOUQUET", bouquet: parsed.bouquet });
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a saved draft after mount avoids a hydration mismatch
+          setDraftStored(true);
+        } else {
+          window.localStorage.removeItem(DRAFT_KEY);
+        }
+      }
+    } catch {
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // storage blocked; nothing to clean up
+      }
+    } finally {
+      draftReadyRef.current = true;
+    }
+  }, []);
+
+  // Debounced autosave. The first run records a baseline instead of saving, so
+  // simply opening the editor never creates a draft.
+  useEffect(() => {
+    if (!draftReadyRef.current) return;
+    const snapshot = JSON.stringify({ wizard, bouquet });
+    if (baselineRef.current === null) {
+      baselineRef.current = snapshot;
+      return;
+    }
+    if (snapshot === baselineRef.current) return;
+    const timer = setTimeout(() => {
+      try {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ wizard, bouquet, savedAt: Date.now() }));
+        setDraftStored(true);
+      } catch {
+        // Quota exceeded or storage blocked: keep editing, just no draft.
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [wizard, bouquet]);
+
+  function resetDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // ignore
+    }
+    baselineRef.current = null;
+    setDraftStored(false);
+    setSelectedId(null);
+    wizardDispatch({ type: "LOAD_STATE", state: INITIAL_WIZARD_STATE });
+    bouquetDispatch({ type: "RESET_BOUQUET", bouquet: createEmptyBouquet() });
+    showToast("Draft reset");
+  }
+
   function undo() {
     const prev = historyRef.current.pop();
     setCanUndo(historyRef.current.length > 0);
@@ -133,6 +238,22 @@ function CreatePageInner() {
     bouquetDispatch({ type: "LOAD_BOUQUET", bouquet: next });
     setToast(null);
   }
+
+  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z while arranging the bouquet, matching the
+  // on-screen Undo/Redo buttons (which only appear on the bouquet step).
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (wizard.step !== 4 || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- undo/redo read the current bouquet; re-registering on each change keeps them fresh
+  }, [wizard.step, bouquet]);
 
   const counts = useMemo(
     () => ({
@@ -270,6 +391,11 @@ function CreatePageInner() {
       return;
     }
 
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // ignore
+    }
     router.push(`/s/${result.data}`);
   }
 
@@ -307,6 +433,16 @@ function CreatePageInner() {
           BloomStory
         </Link>
         <div className="flex items-center gap-2">
+          {draftStored && (
+            <button
+              type="button"
+              onClick={resetDraft}
+              className="relative flex items-center gap-1.5 rounded-full border border-charcoal/15 px-3 py-1.5 text-xs font-medium text-charcoal-soft transition before:absolute before:-inset-2 before:content-[''] hover:border-burgundy/40 hover:text-burgundy"
+            >
+              <RotateCcw size={14} />
+              <span className="hidden sm:inline">Reset draft</span>
+            </button>
+          )}
           {step === 4 && canUndo && (
             <button
               type="button"

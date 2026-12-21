@@ -26,8 +26,8 @@ export default function TermsPage() {
             works entirely on its own with nothing stored anywhere and never expires. Sharing may
             also generate a shorter link, which stores that same encoded data (nothing more) under
             a random code for a limited time (currently 7 days), extendable by the sender by
-            watching a short ad on their share page (up to a one-year maximum) — see the Privacy
-            Policy for details.
+            keeping the extend dialog open on their share page for a short wait (up to a
+            one-year maximum) — see the Privacy Policy for details.
           </p>
           <p>
             You are responsible for what you put into a bouquet and who you share the resulting

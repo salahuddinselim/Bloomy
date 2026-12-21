@@ -1,5 +1,6 @@
 import { Footer } from "@/components/landing/Footer";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { ConsentSettingsButton } from "@/components/ads/ConsentSettingsButton";
 
 const title = "Privacy Policy";
 const description =
@@ -33,9 +34,8 @@ export default function PrivacyPage() {
             link can be looked up and expanded back to the original. That entry starts with a
             limited lifespan (currently 7 days) and is automatically deleted once it runs out; the
             sender can extend it from their share page, up to a maximum of one year total, by
-            watching a short ad — this is a simple timed gate on our own AdSense placement, not a
-            rewarded-ads network, and confirms nothing beyond &quot;the ad stayed on screen for
-            about 20 seconds.&quot; A short-code entry is never used for anything besides answering
+            keeping the extend dialog open for about 20 seconds (a simple timed gate, not a
+            rewarded-ads network). A short-code entry is never used for anything besides answering
             &quot;what bouquet does this code point to?&quot; The long-form link is never affected by any
             of this and never expires. If short-link storage isn&apos;t available for any reason, the
             long link is shared instead and nothing is stored at all.
@@ -65,6 +65,16 @@ export default function PrivacyPage() {
             in-progress draft on your own device. This is optional and never required for a
             shared link to work.
           </p>
+          <div className="rounded-xl border border-charcoal/10 bg-paper p-4">
+            <p className="text-sm text-charcoal">
+              You can change or withdraw your advertising consent at any time.
+            </p>
+            <ConsentSettingsButton className="mt-2 rounded-full border border-charcoal/15 px-4 py-2 text-xs font-medium text-charcoal-soft transition hover:border-burgundy/40 hover:text-burgundy" />
+            <p className="mt-2 text-xs text-charcoal-muted">
+              This consent control is first-party and is not yet a Google-certified CMP, which
+              AdSense may require for ad serving in the EEA/UK.
+            </p>
+          </div>
         </div>
       </div>
       <Footer />

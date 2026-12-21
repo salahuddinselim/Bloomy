@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { AdSenseLoader } from "./AdSenseLoader";
+import { useAdConsent } from "./useAdConsent";
 
 const SIZES: Record<string, string> = {
   banner: "h-24 w-full max-w-3xl",
@@ -34,8 +35,10 @@ export function AdSlot({
   className?: string;
 }) {
   const pushed = useRef(false);
+  const consent = useAdConsent();
 
   useEffect(() => {
+    if (consent !== "granted") return;
     if (process.env.NODE_ENV !== "production" || pushed.current) return;
     pushed.current = true;
     try {
@@ -43,9 +46,14 @@ export function AdSlot({
     } catch {
       // AdSense script blocked (ad blocker, offline) — fail silently, this is a non-critical placement.
     }
-  }, []);
+  }, [consent]);
 
   if (process.env.NODE_ENV !== "development") {
+    // No consent, no ad script, no ad slot. The sized placeholder keeps the
+    // reserved space so granting consent can't shift the layout.
+    if (consent !== "granted") {
+      return <div aria-hidden="true" className={cn(SIZES[size], className)} />;
+    }
     return (
       <>
         <AdSenseLoader />

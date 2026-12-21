@@ -66,6 +66,64 @@ const DEFAULT_TUNE: MusicPhrase = [
   [64, 1], [67, 1], [71, 1], [72, 1.5], [71, 0.5], [67, 1], [62, 1], [64, 2],
 ];
 
+const MUSIC_PREF_KEY = "bloomstory:music";
+export interface MusicPreference {
+  muted: boolean;
+  volume: number;
+}
+const DEFAULT_MUSIC_PREF: MusicPreference = { muted: false, volume: 0.6 };
+
+/** Reads the persisted mute/volume choice (safe on the server). */
+export function getMusicPreference(): MusicPreference {
+  if (typeof window === "undefined") return DEFAULT_MUSIC_PREF;
+  try {
+    const raw = window.localStorage.getItem(MUSIC_PREF_KEY);
+    if (!raw) return DEFAULT_MUSIC_PREF;
+    const parsed = JSON.parse(raw) as Partial<MusicPreference>;
+    const volume =
+      typeof parsed.volume === "number" && Number.isFinite(parsed.volume)
+        ? Math.min(1, Math.max(0, parsed.volume))
+        : DEFAULT_MUSIC_PREF.volume;
+    return { muted: parsed.muted === true, volume };
+  } catch {
+    return DEFAULT_MUSIC_PREF;
+  }
+}
+
+function saveMusicPreference(pref: MusicPreference) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(MUSIC_PREF_KEY, JSON.stringify(pref));
+  } catch {
+    // storage blocked; the toggle still works for this session
+  }
+}
+
+function gainTarget(): number {
+  const pref = getMusicPreference();
+  return pref.muted ? 0.0001 : Math.max(0.0001, MASTER_GAIN * pref.volume);
+}
+
+function applyMusicGain() {
+  if (!ctx || !master) return;
+  try {
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(gainTarget(), ctx.currentTime, 0.08);
+  } catch {
+    // noop
+  }
+}
+
+export function setMusicMuted(muted: boolean) {
+  saveMusicPreference({ ...getMusicPreference(), muted });
+  applyMusicGain();
+}
+
+export function setMusicVolume(volume: number) {
+  saveMusicPreference({ ...getMusicPreference(), volume: Math.min(1, Math.max(0, volume)) });
+  applyMusicGain();
+}
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let loopTimer: number | null = null;
@@ -148,7 +206,7 @@ export function playEmotionMusic(emotionId?: string | null) {
     }
     master = c.createGain();
     master.gain.setValueAtTime(0.0001, c.currentTime);
-    master.gain.exponentialRampToValueAtTime(MASTER_GAIN, c.currentTime + 0.5);
+    master.gain.exponentialRampToValueAtTime(gainTarget(), c.currentTime + 0.5);
     master.connect(c.destination);
 
     const echo = c.createDelay(1);
@@ -185,7 +243,7 @@ export function stopEmotionMusic() {
     try {
       const c = ctx;
       master.gain.cancelScheduledValues(c.currentTime);
-      master.gain.setValueAtTime(MASTER_GAIN, c.currentTime);
+      master.gain.setValueAtTime(gainTarget(), c.currentTime);
       master.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4);
       window.setTimeout(() => {
         void c.close().catch(() => undefined);

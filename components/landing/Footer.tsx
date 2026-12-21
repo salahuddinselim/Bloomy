@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConsentSettingsButton } from "@/components/ads/ConsentSettingsButton";
 
 export function Footer() {
   return (
@@ -13,6 +14,7 @@ export function Footer() {
           <Link href="/#how-it-works" className="hover:text-burgundy">How It Works</Link>
           <Link href="/privacy" className="hover:text-burgundy">Privacy</Link>
           <Link href="/terms" className="hover:text-burgundy">Terms</Link>
+          <ConsentSettingsButton className="underline-offset-2 hover:text-burgundy hover:underline" />
         </nav>
       </div>
       <p className="mx-auto mt-6 max-w-6xl text-center text-xs text-charcoal-muted sm:text-left">

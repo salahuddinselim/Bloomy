@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Cormorant_Garamond, Inter } from "next/font/google";
 import { siteUrl } from "@/lib/siteUrl";
+import { ConsentBanner } from "@/components/ads/ConsentBanner";
 import "./globals.css";
 
 const display = Playfair_Display({
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
         />
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import { getPresentation } from "@/data/presentations";
 import { getSignatureThemeById } from "@/data/signatureThemes";
 import { RevealStage } from "./RevealStage";
 import { PresentationParticles } from "./PresentationParticles";
+import { MusicToggle } from "./MusicToggle";
 import { playEmotionMusic, stopEmotionMusic } from "./music";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,14 @@ type Stage = "invitation" | "opening" | "revealed";
 
 interface RevealExperienceProps {
   bouquet: Bouquet;
+}
+
+/** Stable per-bouquet key so a refresh only skips this bouquet's intro. */
+function revealStorageKey(bouquet: Bouquet): string {
+  const source = `${bouquet.recipient}|${bouquet.title ?? ""}|${bouquet.message}|${bouquet.sender}|${bouquet.elements.length}`;
+  let hash = 0;
+  for (let i = 0; i < source.length; i++) hash = (hash * 31 + source.charCodeAt(i)) | 0;
+  return `bloomstory:reveal:${hash}`;
 }
 
 const OPENING_VARIANTS: Record<
@@ -48,6 +57,10 @@ const OPENING_VARIANTS: Record<
 export function RevealExperience({ bouquet }: RevealExperienceProps) {
   const [stage, setStage] = useState<Stage>("invitation");
   const [letterRead, setLetterRead] = useState(false);
+  const [musicStarted, setMusicStarted] = useState(false);
+  // Bumping this remounts the canvas, which resets the envelope to its closed state.
+  const [replayKey, setReplayKey] = useState(0);
+  const storageKey = revealStorageKey(bouquet);
   const variant = OPENING_VARIANTS[bouquet.revealStyle] ?? OPENING_VARIANTS.minimal;
   const paper = getCardPaper(bouquet.cardPaper);
   const presentation = getPresentation(bouquet.presentation ?? "");
@@ -61,6 +74,33 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
     return () => stopEmotionMusic();
   }, []);
 
+  // Restore after mount: sessionStorage is not available during SSR, and
+  // reading it during render would be a hydration mismatch.
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { stage?: Stage; letterRead?: boolean };
+      if (saved.stage === "revealed") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring session state after mount avoids a hydration mismatch
+        setStage("revealed");
+        setLetterRead(saved.letterRead === true);
+      }
+    } catch {
+      // A corrupted entry just means the intro plays again.
+    }
+  }, [storageKey]);
+
+  // Persist once the recipient has opened the bouquet.
+  useEffect(() => {
+    if (stage === "invitation") return;
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify({ stage: "revealed", letterRead }));
+    } catch {
+      // Storage blocked: the intro simply replays on refresh.
+    }
+  }, [storageKey, stage, letterRead]);
+
   function handleOpen() {
     setStage("opening");
     window.setTimeout(() => setStage("revealed"), 900);
@@ -68,7 +108,26 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
 
   function handleEnvelopeOpen() {
     setLetterRead(true);
+    setMusicStarted(true);
     playEmotionMusic(signature?.emotion);
+  }
+
+  function replayLetter() {
+    setLetterRead(false);
+    setReplayKey((k) => k + 1);
+  }
+
+  function replayIntro() {
+    try {
+      window.sessionStorage.removeItem(storageKey);
+    } catch {
+      // ignore
+    }
+    stopEmotionMusic();
+    setMusicStarted(false);
+    setLetterRead(false);
+    setReplayKey((k) => k + 1);
+    setStage("invitation");
   }
 
   return (
@@ -80,6 +139,7 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
       }}
     >
       {presentation && <PresentationParticles themeId={presentation.id} />}
+      <MusicToggle visible={musicStarted} />
 
       <AnimatePresence mode="wait">
         {stage === "invitation" && (
@@ -93,7 +153,7 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
             animate={variant.animate}
             exit={variant.exit}
             style={{ transformOrigin: "center" }}
-            className="flex min-h-screen items-center justify-center bg-burgundy"
+            className="flex min-h-screen flex-col items-center justify-center bg-burgundy"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -118,6 +178,13 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
                 ))}
               </motion.div>
             </motion.div>
+            <button
+              type="button"
+              onClick={() => setStage("revealed")}
+              className="mt-10 rounded-full border border-ivory/30 px-5 py-2 text-xs font-medium text-ivory/80 transition hover:border-ivory/60 hover:text-ivory"
+            >
+              Skip
+            </button>
           </motion.div>
         )}
 
@@ -129,11 +196,6 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
             transition={{ duration: 0.8 }}
             className="flex min-h-screen flex-col items-center gap-8 px-6 py-16"
           >
-            {/* No visible text on this stage doubles as a page title (the
-                intro line lives on the invitation stage, which is gone by
-                now) — a screen-reader user landing here otherwise gets no
-                heading at all. Visually hidden, so this changes nothing
-                about how the reveal looks. */}
             <h1 className="sr-only">
               {bouquet.recipient ? `A bouquet for ${bouquet.recipient}` : "Your bouquet has arrived"}
             </h1>
@@ -155,6 +217,7 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
               className="w-full max-w-sm"
             >
               <BouquetCanvas
+                key={replayKey}
                 bouquet={bouquet}
                 envelope={
                   hasEnvelope
@@ -191,23 +254,69 @@ export function RevealExperience({ bouquet }: RevealExperienceProps) {
               >
                 <div className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(180deg,rgba(60,35,20,0.10),transparent)]" />
                 {signature && (
-                  <p className="mb-2 text-xs uppercase tracking-widest" style={{ color: paper.inkSoft }}>
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="mb-2 text-xs uppercase tracking-widest"
+                    style={{ color: paper.inkSoft }}
+                  >
                     {signature.emoji} {signature.name}
-                  </p>
+                  </motion.p>
                 )}
                 {bouquet.title && (
-                  <p className="font-script text-3xl italic leading-snug text-burgundy">{bouquet.title}</p>
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="font-script text-3xl italic leading-snug text-burgundy"
+                  >
+                    {bouquet.title}
+                  </motion.p>
                 )}
                 {bouquet.message && (
-                  <p className={cn("leading-relaxed", bouquet.title ? "mt-4 text-base" : "mt-1 text-lg")} style={{ color: paper.ink }}>
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.55 }}
+                    className={cn("leading-relaxed", bouquet.title ? "mt-4 text-base" : "mt-1 text-lg")}
+                    style={{ color: paper.ink }}
+                  >
                     {bouquet.message}
-                  </p>
+                  </motion.p>
                 )}
                 {bouquet.sender && (
-                  <p className="mt-5 text-sm" style={{ color: paper.inkSoft }}>
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.8 }}
+                    className="mt-5 text-sm"
+                    style={{ color: paper.inkSoft }}
+                  >
                     &mdash; {bouquet.sender}
-                  </p>
+                  </motion.p>
                 )}
+              </motion.div>
+            )}
+
+            {stage === "revealed" && (letterRead || hasEnvelope) && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className={cn(
+                  "flex flex-wrap items-center justify-center gap-4 text-xs",
+                  isDarkTheme ? "text-ivory/60" : "text-charcoal-muted"
+                )}
+              >
+                {letterRead && (
+                  <button type="button" onClick={replayLetter} className="underline-offset-2 hover:underline">
+                    Read it again
+                  </button>
+                )}
+                <button type="button" onClick={replayIntro} className="underline-offset-2 hover:underline">
+                  Replay intro
+                </button>
               </motion.div>
             )}
 
