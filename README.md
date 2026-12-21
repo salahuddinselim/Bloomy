@@ -19,6 +19,8 @@ someone special.** Free, no account, no uploads — the link **is** the bouquet.
 
 Inspired by the warm, editorial feel of [digibouquet.org](https://digibouquet.org/).
 
+Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
 <br />
 
 ## Screenshots
