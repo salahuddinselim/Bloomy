@@ -53,12 +53,14 @@ export default function PrivacyPage() {
             has it can open it.
           </p>
           <p>
-            BloomStory does not use cookies for core functionality. Pages that show advertising
-            (the marketing and creator pages, including the sender&apos;s share page) load Google
-            AdSense, which may set advertising cookies or identifiers under Google&apos;s own
-            policies. The recipient&apos;s reveal page deliberately carries no ads, so a message sent
-            to you is never displayed alongside third-party ad scripts. If our practices change,
-            this page will be updated.
+            BloomStory does not use cookies for core functionality. Some public content pages — the
+            homepage, the guides, and the FAQ — can show advertising served by Google AdSense.
+            After you accept ads in our consent banner, AdSense may set advertising cookies or
+            identifiers under Google&apos;s own policies. Google AdSense scripts and ad slots load
+            only after you accept; if you decline, no ad script is loaded. The recipient&apos;s reveal
+            page, the short-link redirect, the sender&apos;s share page, and the bouquet editor never
+            show ads and never load ad scripts, so a message sent to you is never displayed
+            alongside third-party ads. If our practices change, this page will be updated.
           </p>
           <p>
             The creator interface may use your browser&apos;s local storage solely to remember an

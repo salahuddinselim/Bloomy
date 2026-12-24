@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Footer } from "@/components/landing/Footer";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 
@@ -39,6 +40,14 @@ export default function TermsPage() {
             bouquet if its link is lost. A short link&apos;s underlying entry can be removed on request
             (e.g. for abuse) — doing so does not affect the long-form link, which keeps working
             wherever it has already been shared.
+          </p>
+          <p>
+            Questions, bug reports, and short-link removal requests are handled through the
+            project&apos;s{" "}
+            <Link href="/contact" className="font-medium text-burgundy underline-offset-2 hover:underline">
+              contact page
+            </Link>
+            .
           </p>
           <p>These terms may be updated from time to time as the product evolves.</p>
         </div>

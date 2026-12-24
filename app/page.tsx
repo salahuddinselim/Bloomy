@@ -100,6 +100,7 @@ export default function LandingPage() {
           <a href="#library" className="transition hover:text-burgundy">Flowers</a>
           <a href="#how-it-works" className="transition hover:text-burgundy">How it works</a>
           <Link href="/gallery" className="transition hover:text-burgundy">Gallery</Link>
+          <Link href="/guides" className="transition hover:text-burgundy">Guides</Link>
           <Link href="/about" className="transition hover:text-burgundy">About</Link>
           <Link href="/create" className="rounded-full bg-burgundy px-5 py-2.5 text-sm font-medium text-ivory transition hover:bg-burgundy-dark">
             Create Your Bouquet
@@ -212,6 +213,78 @@ export default function LandingPage() {
               <p className="mt-2 text-sm leading-relaxed text-charcoal-soft">{s.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Publisher content */}
+      <section className="border-t border-charcoal/8 bg-ivory-deep/30">
+        <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
+          <p className="font-script text-base italic text-dusty-rose-deep">more than a pretty link</p>
+          <h2 className="mt-1 font-display text-3xl text-charcoal sm:text-4xl">What is a digital bouquet?</h2>
+          <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="space-y-4 text-[15px] leading-relaxed text-charcoal-soft">
+              <p>
+                A digital bouquet works like a real one, minus the delivery van. You choose flowers
+                and greenery, decide how they are wrapped and tied, and add a note for the person
+                receiving it. BloomStory then packs every choice into a single link. Send the link
+                by message, email, or QR code, and the recipient opens it to a short reveal, the
+                arranged bouquet, and a letter tucked into a sealed envelope.
+              </p>
+              <p>
+                Because the bouquet lives in the link, nothing needs to be stored on a server. The
+                full link never expires, and there is no sign-up, download, or payment. You can
+                send a bouquet across the world in seconds, and the same link opens on a phone or
+                a laptop without an app.
+              </p>
+              <p>
+                The flowers in BloomStory are not random decoration. Each one carries a traditional
+                meaning, from deep love in a rose to lasting affection in a zinnia. The language of
+                flowers helps you choose stems that match the feeling, and the note in your own
+                words does the rest. If a real bouquet is also on the way, our cut-flower care
+                guide explains how to keep it fresh for as long as possible.
+              </p>
+            </div>
+            <aside className="rounded-2xl border border-charcoal/10 bg-paper p-6">
+              <p className="text-xs uppercase tracking-[0.16em] text-charcoal-muted">Read the guides</p>
+              <ul className="mt-4 space-y-3">
+                <li>
+                  <Link href="/guides/flower-meanings" className="group block">
+                    <span className="font-display text-lg text-charcoal transition group-hover:text-burgundy">Flower meanings</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-charcoal-soft">
+                      What roses, peonies, tulips, and lilies say, and how flower colors change the tone.
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/guides/bouquet-care" className="group block">
+                    <span className="font-display text-lg text-charcoal transition group-hover:text-burgundy">Cut-flower care</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-charcoal-soft">
+                      Trimming, clean water, and keeping real bouquets fresh for longer.
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/guides/gifting-occasions" className="group block">
+                    <span className="font-display text-lg text-charcoal transition group-hover:text-burgundy">Gifting occasions</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-charcoal-soft">
+                      Flowers and note ideas for birthdays, anniversaries, apologies, and milestones.
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-charcoal/10 pt-4 text-sm">
+                <Link href="/guides" className="font-medium text-burgundy underline-offset-2 hover:underline">
+                  All guides
+                </Link>
+                <Link href="/faq" className="font-medium text-burgundy underline-offset-2 hover:underline">
+                  FAQ
+                </Link>
+                <Link href="/quotes" className="font-medium text-burgundy underline-offset-2 hover:underline">
+                  Card messages
+                </Link>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 

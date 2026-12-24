@@ -17,7 +17,6 @@ import {
   useShareCardRef,
 } from "@/components/sharing/ShareActions";
 import { getCardPaper } from "@/data/cardPaper";
-import { AdSlot } from "@/components/ads/AdSlot";
 
 export default function SharePage({ params }: { params: Promise<{ data: string }> }) {
   const { data } = use(params);
@@ -159,8 +158,6 @@ export default function SharePage({ params }: { params: Promise<{ data: string }
       </div>
 
       <SocialShareRow url={url} message={bouquet.message} />
-
-      <AdSlot position="share-bottom" className="mt-4" />
 
       <div className="flex flex-col items-center gap-2 pt-6 text-center">
         <p className="text-sm text-charcoal-muted">

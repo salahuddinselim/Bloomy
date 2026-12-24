@@ -46,6 +46,7 @@ export const metadata: Metadata = {
     "Create a beautiful digital bouquet, give every flower a meaning, and send someone a little piece of your heart. Free, no account required.",
   alternates: { canonical: "/" },
   verification: { google: "N5lOrXPtVkJjcyTSU0lmQRn50xBfHTSnTCqz99Nv5CA" },
+  other: { "google-adsense-account": "ca-pub-9963403374347904" },
   keywords: [
     "digital bouquet",
     "send flowers online",

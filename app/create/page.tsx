@@ -24,7 +24,6 @@ import { VibeSelector } from "@/components/wizard/VibeSelector";
 import { MessageEditor } from "@/components/wizard/MessageEditor";
 import { PresentationSelector } from "@/components/wizard/PresentationSelector";
 import { FloatingPetals } from "@/components/wizard/FloatingPetals";
-import { AdSlot } from "@/components/ads/AdSlot";
 import { cn } from "@/lib/utils";
 
 const DRAFT_KEY = "bloomstory:create-draft:v1";
@@ -771,7 +770,6 @@ function CreatePageInner() {
                   Create My Bouquet ✨
                 </button>
 
-                <AdSlot position="creator-bottom" className="w-full max-w-sm" />
               </div>
             </motion.div>
           )}
